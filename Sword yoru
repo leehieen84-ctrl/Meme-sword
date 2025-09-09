@@ -1,0 +1,64 @@
+-- Script dành cho game riêng trong Roblox Studio
+
+-- Tạo thanh kiếm đơn giản
+function createSword(name, positionOffset)
+	local sword = Instance.new("Part")
+	sword.Name = meme sword
+	sword.Size = Vector3.new(1, 5, 0.3)
+	sword.BrickColor = BrickColor.new("Really black")
+	sword.Material = Enum.Material.Metal
+	sword.Anchored = false
+	sword.CanCollide = false
+
+	local weld = Instance.new("Weld")
+	weld.Part0 = sword
+	weld.Name = "SwordWeld"
+
+	return sword, weld
+end
+
+-- Tạo mô hình nhân vật cầm 3 thanh kiếm
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+
+-- Tạo 3 thanh kiếm Yoru
+local swords = {}
+local offsets = {
+	Vector3.new(1, 0, 0), -- Tay phải
+	Vector3.new(-1, 0, 0), -- Tay trái
+	Vector3.new(0, -2, 1) -- Miệng (giả lập kiếm miệng)
+}
+
+for i = 1, 3 do
+	local sword, weld = createSword("YoruSword" .. i, offsets[i])
+	sword.Parent = char
+
+	-- Gắn vào tay hoặc đầu
+	if i == 1 then
+		weld.Part1 = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+	elseif i == 2 then
+		weld.Part1 = char:FindFirstChild("LeftHand") or char:FindFirstChild("Left Arm")
+	else
+		weld.Part1 = char:FindFirstChild("Head")
+	end
+
+	weld.C0 = CFrame.new(offsets[i])
+	weld.Parent = sword
+	swords[#swords+1] = sword
+end
+
+-- Hiệu ứng chém (One Hit Kill)
+for _, sword in pairs(swords) do
+	local touchConnection
+	touchConnection = sword.Touched:Connect(function(hit)
+		local humanoid = hit.Parent:FindFirstChild("Humanoid")
+		if humanoid then
+			humanoid.Health = 0 -- One-hit kill
+		else
+			if hit.Name == "Menu" then
+				hit:Destroy()
+			end
+		end
+	end)
+end
